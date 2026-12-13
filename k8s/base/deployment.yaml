@@ -1,0 +1,36 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: pe-capstone-app
+  namespace: dev
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: pe-capstone-app
+  template:
+    metadata:
+      labels:
+        app: pe-capstone-app
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+      containers:
+        - name: webapp
+          image: ghcr.io/akbxr01/pe-capstone-app:v1.0.0
+          imagePullPolicy: Always
+          ports:
+            - name: http
+              containerPort: 5000
+          env:
+            - name: APP_COLOR
+              value: "#4f46e5"
+            - name: APP_MESSAGE
+              value: "Running on Multi-Node Kind Kubernetes!"
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - ALL
